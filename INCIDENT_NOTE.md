@@ -43,7 +43,7 @@ The report contained duplicate records, missing payments, incorrect revenue tota
 
 ### Fault 5: Incorrect store ID extraction
 
-- **Symptom:**Finance reported missing revenue targets. Store 2's February and March targets were missing from the report.
+- **Symptom:** Finance reported missing revenue targets. Store 2's February and March targets were missing from the report.
 - **Root cause:**  In `pipeline/transform.py`, the `clean_targets()` function used a regex pattern that only recognised the format Store 2, failing to recognise other formats such as store 2 and STORE-02.
 - **Fix:** Changed the regex from ```r"Store (\d)"``` to ```r"(\d+)"``` to extract the store number regardless of capitalisation or separators.
 - **Prevention:**  Add a regression test to ensure different store name formats are correctly converted into their corresponding store IDs.
