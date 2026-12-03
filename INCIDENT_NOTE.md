@@ -13,30 +13,29 @@ In two or three sentences: what was wrong with the report, and what state is it 
 ## Faults found
 
 Copy the block below once for every fault you fixed.
-``` python
-def load_table(df: pd.DataFrame, table: str, engine: Engine, schema: str) -> int:
-    """Write df to schema.table (just table in the offline fallback). Returns the rows written."""
-    schema = schema if is_postgres(engine) else None
-    with engine.begin() as conn:
-        df.to_sql(table, conn, schema=schema, if_exists="append", index=False)
-    return len(df)
-```
-```python 
-    # change if_exists="append" to if_exists="replace"
-def load_table(df: pd.DataFrame, table: str, engine: Engine, schema: str) -> int:
-    """Write df to schema.table (just table in the offline fallback). Returns the rows written."""
-    schema = schema if is_postgres(engine) else None
-    with engine.begin() as conn:
-        df.to_sql(table, conn, schema=schema, if_exists="replace", index=False)
-    return len(df)
-```
+## duplicate save issue
 
-### Fault 1
+### Fault 1: Duplicated records on pipeline rerun 
 
-- **Symptom:** what someone saw, and which message it explains.
-- **Root cause:** the file and function, and why the code gave the wrong result.
-- **Fix:** what you changed.
-- **Prevention:** a test, a check or a habit that would catch this next time.
+- **Symptom:** Operations reported that all figures doubled after rerunning the pipeline. Revenue increased from £55,069.98 to £110,139.96.
+- **Root cause:** In pipeline/load.py, the loading function used if_exists="append", which inserted new records without removing existing ones. This caused duplicate records every time the pipeline ran.
+- **Fix:**  Changed if_exists="append" to if_exists="replace" so that existing data is replaced rather than duplicated.
+- **Prevention:** Run the pipeline twice and check that the number of rows, total revenue and payment count remain unchanged.
+
+### Fault 2: Incorrect end-date filtering
+
+- **Symptom:** Store 1's manager reported that April's revenue was approximately £3,000 lower than expected. The pipeline extracted 13,103 payments instead of 14,414.
+- **Root cause:**  In pipeline/extract.py, the extract_payments() function used ```payment_date <= :end```. As payment dates contain timestamps, this excluded payments made after midnight on 30 April.
+- **Fix:**  Changed the SQL filter to ```payment_date < CAST(:end AS date) + INTERVAL '1 day'``` to include all payments made on the final day. The extraction now returns all 14,414 payments.
+- **Prevention:** Add a date boundary test to ensure payments throughout the final day are included and payments from the following day are excluded.
+
+### Fault 3: Incorrect hendling of missing values
+
+- **Symptom:** Customer services reported that the report showed zero payments for unreturned rentals. The pipeline was also missing one payment worth £3.99.
+- **Root cause:**  n pipeline/transform.py, the clean_payments() function used dropna() without specifying a subset of columns. This removed valid payments with a missing return_date, even though a missing return date indicates an unreturned rental.
+- **Fix:** Added a subset to dropna() to check only essential columns, allowing payments with missing return dates to be retained.
+- **Prevention:**  Add a test to ensure that payments with missing return dates are retained and correctly flagged as unreturned.
+
 
 ## Checks after the fixes
 
