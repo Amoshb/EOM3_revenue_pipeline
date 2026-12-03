@@ -32,9 +32,16 @@ Copy the block below once for every fault you fixed.
 ### Fault 3: Incorrect hendling of missing values
 
 - **Symptom:** Customer services reported that the report showed zero payments for unreturned rentals. The pipeline was also missing one payment worth £3.99.
-- **Root cause:**  n pipeline/transform.py, the clean_payments() function used dropna() without specifying a subset of columns. This removed valid payments with a missing return_date, even though a missing return date indicates an unreturned rental.
+- **Root cause:** In pipeline/transform.py, the clean_payments() function used dropna() without specifying a subset of columns. This removed valid payments with a missing return_date, even though a missing return date indicates an unreturned rental.
 - **Fix:** Added a subset to dropna() to check only essential columns, allowing payments with missing return dates to be retained.
 - **Prevention:**  Add a test to ensure that payments with missing return dates are retained and correctly flagged as unreturned.
+
+### Fault 4:
+
+- **Symptom:** Fiance reported that monthly revenue targets were missing from the report
+- **Root cause:**  In pipeline/transform.py, the clean_targets() function used pd.to_datetime() without specifying the date format. This caused UK-formatted dates to be interpreted incorrectly, resulting in mismatched months when merging revenue and targets.
+- **Fix:** Added a ```format="%d/%m/%Y"``` to pd.to_datetime() to correctly interpret finance's dates.
+- **Prevention:**  Added a regression test to verify that UK-formatted dates are converted to the correct reporting month.
 
 
 ## Checks after the fixes
