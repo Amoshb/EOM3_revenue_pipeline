@@ -1,15 +1,35 @@
 # Incident note: store revenue pipeline
 
-**Your name:**
-**Date:**
+**Your name:Amosh Balami**
+
+**Date:03/12/2026**
 
 ## Summary
 
 In two or three sentences: what was wrong with the report, and what state is it in now?
 
+
+
 ## Faults found
 
 Copy the block below once for every fault you fixed.
+``` python
+def load_table(df: pd.DataFrame, table: str, engine: Engine, schema: str) -> int:
+    """Write df to schema.table (just table in the offline fallback). Returns the rows written."""
+    schema = schema if is_postgres(engine) else None
+    with engine.begin() as conn:
+        df.to_sql(table, conn, schema=schema, if_exists="append", index=False)
+    return len(df)
+```
+```python 
+    # change if_exists="append" to if_exists="replace"
+def load_table(df: pd.DataFrame, table: str, engine: Engine, schema: str) -> int:
+    """Write df to schema.table (just table in the offline fallback). Returns the rows written."""
+    schema = schema if is_postgres(engine) else None
+    with engine.begin() as conn:
+        df.to_sql(table, conn, schema=schema, if_exists="replace", index=False)
+    return len(df)
+```
 
 ### Fault 1
 

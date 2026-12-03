@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()                                   # reads .env into os.environ
+load_dotenv(override=True)                                   # reads .env into os.environ
 
 # The report covers whole months: 1 February to 30 April 2007
 REPORT_START = "2007-02-01"
