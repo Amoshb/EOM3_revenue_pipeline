@@ -6,14 +6,12 @@
 
 ## Summary
 
-In two or three sentences: what was wrong with the report, and what state is it in now?
+The report contained duplicate records, missing payments, incorrect revenue totals and missing finance targets due to faults in the extraction, transformation and loading stages. All six pipeline faults have now been fixed, and two consecutive runs produced the correct revenue of £60,797.86 from 14,414 payments across six rows. All seven tests are passing.
 
 
 
 ## Faults found
 
-Copy the block below once for every fault you fixed.
-## duplicate save issue
 
 ### Fault 1: Duplicated records on pipeline rerun 
 
@@ -57,6 +55,12 @@ Copy the block below once for every fault you fixed.
 - **Fix:** Converted the submission dates to datetime, sorted the records by submission date and used `drop_duplicates()` on `store_id` and `month`, keeping the latest submission.
 - **Prevention:** Add a regression test to ensure that only the most recent target submission is retained for each store and month.
 
+### Fault 7: Outdated Streamlit dashboard (Stretch task)
+
+- **Symptom:** Store 2's manager reported that the dashboard only displayed data up to March.
+- **Root cause:**  In `app.py`, the dashboard reads from a static CSV snapshot instead of the database table updated by the pipeline.
+- **Fix:** Replace `pd.read_csv()` with `pd.read_sql()` to retrieve the latest report from the database.
+- **Prevention:** Check that the dashboard displays the latest reporting month after running the pipeline.
 
 ## Checks after the fixes
 
@@ -64,9 +68,15 @@ Paste the last lines that `python run_pipeline.py` prints on its second run, and
 from `pytest`.
 
 ```
-(paste here)
+Loaded 6 rows into ab_store_monthly_revenue
+Loaded: £60,797.86 from 14,414 payments
+Source: £60,797.86 from 14,414 payments
+Totals match the source: True
+
+
+============================================================================================================================ 7 passed in 1.25s =============================================================================================================================
 ```
 
 ## Anything still open
 
-Faults you suspect but didn't fix, or questions you would ask the business.
+The Streamlit dashboard still reads from a static CSV snapshot rather than the updated database table. The fault has been identified but not fixed.
